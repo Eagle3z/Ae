@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Network Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans">
+
+  <div id="app" class="max-w-6xl mx-auto p-6">
+
+    <!-- LOGIN -->
+    <div id="loginPage" class="max-w-md mx-auto bg-white shadow-xl rounded-3xl p-8 mt-20">
+      <h1 class="text-3xl font-bold text-center mb-2">School Control Panel</h1>
+      <p class="text-center text-gray-500 mb-6">Owner Login</p>
+
+      <input id="username" type="text" placeholder="Username"
+        class="w-full border rounded-xl p-3 mb-4" />
+
+      <input id="password" type="password" placeholder="Password"
+        class="w-full border rounded-xl p-3 mb-4" />
+
+      <button onclick="login()"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold transition">
+        Login
+      </button>
+
+      <p id="loginError" class="text-red-500 mt-4 text-center hidden">Wrong username or password</p>
+
+      <div class="mt-6 text-sm text-gray-500 bg-gray-100 p-4 rounded-xl">
+        <p><b>Demo Owner Login</b></p>
+        <p>User: eagle3z</p>
+        <p>Pass: uaa12</p>
+      </div>
+    </div>
+
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="hidden">
+
+      <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <div>
+          <h1 class="text-4xl font-bold">School Website Manager</h1>
+          <p class="text-gray-600">Manage users and open websites</p>
+        </div>
+
+        <div class="flex gap-3">
+          <button onclick="openYouTube()"
+            class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-2xl font-semibold">
+            Open YouTube
+          </button>
+
+          <button onclick="logout()"
+            class="bg-black hover:bg-gray-800 text-white px-5 py-3 rounded-2xl font-semibold">
+            Logout
+          </button>
+        </div>
+      </div>
+
+
+      <!-- GEMINI AI BOX -->
+      <div class="bg-white rounded-3xl shadow-lg p-6 mb-8">
+        <h2 class="text-2xl font-bold mb-4">Gemini AI Assistant</h2>
+
+        <div class="flex gap-3">
+          <input id="geminiInput" type="text" placeholder="Ask Gemini something..."
+            class="flex-1 border rounded-xl p-3" />
+
+          <button onclick="askGemini()"
+            class="bg-purple-600 hover:bg-purple-700 text-white px-6 rounded-xl font-semibold">
+            Ask
+          </button>
+        </div>
+
+        <div id="geminiOutput"
+          class="mt-4 bg-slate-100 rounded-2xl p-4 min-h-[80px] text-gray-700">
+          Gemini response will appear here.
+        </div>
+      </div>
+
+
+      <!-- ADD USER -->
+      <div class="bg-white rounded-3xl shadow-lg p-6 mb-8">
+        <h2 class="text-2xl font-bold mb-4">Add Random User</h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <input id="newUser" type="text" placeholder="Username"
+            class="border rounded-xl p-3" />
+
+          <select id="userType" class="border rounded-xl p-3">
+            <option value="Random">Random</option>
+            <option value="Stable">Stable</option>
+          </select>
+
+          <button onclick="addUser()"
+            class="bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold">
+            Add User
+          </button>
+        </div>
+      </div>
+
+
+      <!-- USERS -->
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-2xl font-bold">Users</h2>
+          <span class="text-gray-500">Ban / Unban Control</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b">
+                <th class="p-3">Username</th>
+                <th class="p-3">Type</th>
+                <th class="p-3">Status</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="userTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+<script>
+
+  const OWNER_USER = "eagle3z";
+  const OWNER_PASS = "uaa12";
+
+  let users = JSON.parse(localStorage.getItem("schoolUsers")) || [
+    { name: "student01", type: "Random", banned: false },
+    { name: "student02", type: "Stable", banned: true },
+  ];
+
+
+  function login() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+
+    if (user === OWNER_USER && pass === OWNER_PASS) {
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      renderUsers();
+    } else {
+      document.getElementById("loginError").classList.remove("hidden");
+    }
+  }
+
+
+  function logout() {
+    location.reload();
+  }
+
+
+  function saveUsers() {
+    localStorage.setItem("schoolUsers", JSON.stringify(users));
+  }
+
+
+  function renderUsers() {
+    const table = document.getElementById("userTable");
+    table.innerHTML = "";
+
+    users.forEach((user, index) => {
+      table.innerHTML += `
+        <tr class="border-b hover:bg-slate-50 transition">
+          <td class="p-3 font-semibold">${user.name}</td>
+          <td class="p-3">${user.type}</td>
+          <td class="p-3">
+            <span class="px-3 py-1 rounded-full text-white ${user.banned ? 'bg-red-500' : 'bg-green-500'}">
+              ${user.banned ? 'Banned' : 'Active'}
+            </span>
+          </td>
+          <td class="p-3 flex gap-2">
+            <button onclick="toggleBan(${index})"
+              class="${user.banned ? 'bg-green-600' : 'bg-red-600'} text-white px-4 py-2 rounded-xl">
+              ${user.banned ? 'Unban' : 'Ban'}
+            </button>
+
+            <button onclick="deleteUser(${index})"
+              class="bg-black text-white px-4 py-2 rounded-xl">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+
+  function addUser() {
+    const username = document.getElementById("newUser").value.trim();
+    const type = document.getElementById("userType").value;
+
+    if (!username) {
+      alert("Enter username");
+      return;
+    }
+
+    users.push({
+      name: username,
+      type: type,
+      banned: false,
+    });
+
+    saveUsers();
+    renderUsers();
+
+    document.getElementById("newUser").value = "";
+  }
+
+
+  function toggleBan(index) {
+    users[index].banned = !users[index].banned;
+    saveUsers();
+    renderUsers();
+  }
+
+
+  function deleteUser(index) {
+    users.splice(index, 1);
+    saveUsers();
+    renderUsers();
+  }
+
+
+  function openYouTube() {
+    window.open("https://www.youtube.com", "_blank");
+  }
+
+
+  async function askGemini() {
+    const input = document.getElementById("geminiInput").value;
+    const output = document.getElementById("geminiOutput");
+
+    if (!input) {
+      output.innerHTML = "Please type a question.";
+      return;
+    }
+
+    output.innerHTML = "Gemini is thinking...";
+
+    // DEMO RESPONSE
+    // Replace with real Gemini API later
+    setTimeout(() => {
+      output.innerHTML = `Gemini Demo Response:<br><br>You asked: <b>${input}</b>`;
+    }, 1000);
+  }
+
+</script>
+
+</body>
+</html>
